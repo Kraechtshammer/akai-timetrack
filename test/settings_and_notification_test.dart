@@ -67,6 +67,24 @@ void main() {
       expect(AppSettings.fromMap(off).tipPool, isFalse);
     });
 
+    test('tip estimate: off and unset by default, stored', () {
+      Map<String, String> stored(AppSettings s) => {
+        for (final MapEntry(:key, :value) in s.toMap().entries) key: ?value,
+      };
+      final fresh = AppSettings.fromMap(const {});
+      expect(fresh.tipEstimate, isFalse);
+      expect(fresh.tipSharePercent, 0);
+      final read = AppSettings.fromMap(
+        stored(fresh.copyWith(tipEstimate: true, tipSharePercent: 12.5)),
+      );
+      expect(read.tipEstimate, isTrue);
+      expect(read.tipSharePercent, 12.5);
+      expect(
+        AppSettings.fromMap(const {'tipSharePercent': '250'}).tipSharePercent,
+        0,
+      );
+    });
+
     test('defaults: AKAI red and icons', () {
       final read = AppSettings.fromMap(const {});
       expect(read.themeSeed, ThemeSeed.akaiRed);

@@ -154,6 +154,8 @@ class AppSettings {
     this.teamPlanner = false,
     this.teamSyncPlan = false,
     this.tipPool = false,
+    this.tipEstimate = false,
+    this.tipSharePercent = 0,
     this.teamStaffNeeded = StaffNeeds.standard,
     this.restaurant = '',
   });
@@ -203,6 +205,14 @@ class AppSettings {
   /// and earlier (see fromMap).
   final bool tipPool;
 
+  /// "Tip estimate" (experimental): the estimate on the Pay tab's "Paid
+  /// out" card (domain/tip_estimate.dart). Only while [tipPool] is on.
+  final bool tipEstimate;
+
+  /// The user's share of each hour's tips for the estimate, in percent.
+  /// 0 = not set yet.
+  final double tipSharePercent;
+
   /// Team planner: staff needed per weekday and shift by default.
   final StaffNeeds teamStaffNeeded;
 
@@ -248,6 +258,11 @@ class AppSettings {
       // Installs from before the switch (1.5.0 and earlier) had the pool;
       // a fresh install starts without it.
       tipPool: (m['tipPool'] ?? m['onboardingDone']) == 'true',
+      tipEstimate: m['tipEstimate'] == 'true',
+      tipSharePercent: switch (double.tryParse(m['tipSharePercent'] ?? '')) {
+        final p? when p >= 0 && p <= 100 => p,
+        _ => d.tipSharePercent,
+      },
       teamStaffNeeded:
           StaffNeeds.parse(m['teamStaffNeeded']) ?? d.teamStaffNeeded,
       // Installs from before the setting (1.4.1 and earlier) were all at
@@ -281,6 +296,8 @@ class AppSettings {
     'teamPlanner': '$teamPlanner',
     'teamSyncPlan': '$teamSyncPlan',
     'tipPool': '$tipPool',
+    'tipEstimate': '$tipEstimate',
+    'tipSharePercent': '$tipSharePercent',
     'teamStaffNeeded': '$teamStaffNeeded',
     'restaurant': restaurant,
   };
@@ -309,6 +326,8 @@ class AppSettings {
     bool? teamPlanner,
     bool? teamSyncPlan,
     bool? tipPool,
+    bool? tipEstimate,
+    double? tipSharePercent,
     StaffNeeds? teamStaffNeeded,
     String? restaurant,
   }) => AppSettings(
@@ -333,6 +352,8 @@ class AppSettings {
     teamPlanner: teamPlanner ?? this.teamPlanner,
     teamSyncPlan: teamSyncPlan ?? this.teamSyncPlan,
     tipPool: tipPool ?? this.tipPool,
+    tipEstimate: tipEstimate ?? this.tipEstimate,
+    tipSharePercent: tipSharePercent ?? this.tipSharePercent,
     teamStaffNeeded: teamStaffNeeded ?? this.teamStaffNeeded,
     restaurant: restaurant ?? this.restaurant,
   );

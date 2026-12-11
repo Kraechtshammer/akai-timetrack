@@ -10,6 +10,7 @@ import '../../app/theme.dart';
 import '../../data/app_settings.dart';
 import '../../l10n/labels.dart';
 import '../common.dart';
+import '../pay/tip_estimate_sheet.dart';
 import 'settings_screen.dart';
 
 Future<void> _update(WidgetRef ref, AppSettings Function(AppSettings) change) =>
@@ -33,6 +34,30 @@ class FeatureSwitches extends ConsumerWidget {
           value: s.tipPool,
           onChanged: (on) => _update(ref, (s) => s.copyWith(tipPool: on)),
         ),
+        // Experimental, and only with the pool it is worked out from.
+        if (s.tipPool) ...[
+          SwitchListTile(
+            secondary: const SettingsTileIcon(Icons.insights_outlined),
+            title: Text(l10n.tipEstimate),
+            subtitle: Text(l10n.tipEstimateSwitchSubtitle),
+            value: s.tipEstimate,
+            onChanged: (on) => _update(ref, (s) => s.copyWith(tipEstimate: on)),
+          ),
+          if (s.tipEstimate)
+            ListTile(
+              contentPadding: const EdgeInsetsDirectional.only(
+                start: 72,
+                end: 24,
+              ),
+              title: Text(l10n.tipShare),
+              subtitle: Text(
+                s.tipSharePercent > 0
+                    ? formatTipShare(context, s.tipSharePercent)
+                    : l10n.tipShareNotSet,
+              ),
+              onTap: () => editTipShare(context, ref),
+            ),
+        ],
         SwitchListTile(
           secondary: const SettingsTileIcon(Icons.groups),
           title: Text(l10n.teamPlannerSwitch),

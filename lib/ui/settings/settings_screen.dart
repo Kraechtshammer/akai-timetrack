@@ -42,6 +42,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       SettingsCategory.calendar => s.calendarName ?? l10n.calendarNone,
       SettingsCategory.features => switch ([
         if (s.tipPool) l10n.tipPool,
+        if (s.tipPool && s.tipEstimate) l10n.tipEstimate,
         if (s.teamPlanner) l10n.teamPlannerSwitch,
       ]) {
         [] => l10n.featuresNone,

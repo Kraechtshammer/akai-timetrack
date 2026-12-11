@@ -94,6 +94,65 @@ class AppLocalizationsDe extends AppLocalizations {
   String get tipNotNow => 'Nicht jetzt';
 
   @override
+  String get tipEstimate => 'Trinkgeld-Schätzung';
+
+  @override
+  String tipEstimateLine(String amount) {
+    return 'Geschätzt ≈ $amount';
+  }
+
+  @override
+  String tipEstimateWas(String amount) {
+    return 'Geschätzt waren ≈ $amount';
+  }
+
+  @override
+  String get tipEstimateSetShare =>
+      'Für eine Schätzung deinen Anteil festlegen';
+
+  @override
+  String get tipEstimateNoData => 'Für eine Schätzung fehlen noch Tagestöpfe';
+
+  @override
+  String tipEstimateTitle(int week) {
+    return 'Schätzung · KW $week';
+  }
+
+  @override
+  String tipEstimateExplain(String percent) {
+    return '$percent vom Trinkgeld jeder Stunde, die du gearbeitet hast. Tage ohne Tagestopf (≈) rechnen mit dem Schnitt dieses Wochentags aus den letzten 6 Wochen. Eine grobe Schätzung.';
+  }
+
+  @override
+  String tipEstimateHours(String mine, String open) {
+    return '$mine von $open h';
+  }
+
+  @override
+  String get tipEstimateNoPool => 'kein Tagestopf';
+
+  @override
+  String get tipShare => 'Dein Anteil';
+
+  @override
+  String get tipShareHint =>
+      'So viel Prozent vom Trinkgeld jeder Stunde, die du arbeitest, gehen an dich.';
+
+  @override
+  String get tipShareInvalid => 'Bitte eine Zahl über 0 und bis 100 eingeben.';
+
+  @override
+  String get tipShareNotSet => 'Noch nicht festgelegt';
+
+  @override
+  String tipSharePercent(String percent) {
+    return '$percent %';
+  }
+
+  @override
+  String get tipShareChange => 'Anteil ändern';
+
+  @override
   String get paySalary => 'Lohn';
 
   @override
@@ -1085,6 +1144,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get tipPoolSwitchSubtitle =>
       'Das Trinkgeld aller an jedem Arbeitstag notieren. Nach der Schicht fragt die App danach.';
+
+  @override
+  String get tipEstimateSwitchSubtitle =>
+      'Experimentell: schätzt dein Trinkgeld der Woche aus dem Tagestopf und deinen Stunden.';
 
   @override
   String get sectionPermissions => 'Berechtigungen';

@@ -236,6 +236,96 @@ abstract class AppLocalizations {
   /// **'Nicht jetzt'**
   String get tipNotNow;
 
+  /// No description provided for @tipEstimate.
+  ///
+  /// In de, this message translates to:
+  /// **'Trinkgeld-Schätzung'**
+  String get tipEstimate;
+
+  /// No description provided for @tipEstimateLine.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschätzt ≈ {amount}'**
+  String tipEstimateLine(String amount);
+
+  /// No description provided for @tipEstimateWas.
+  ///
+  /// In de, this message translates to:
+  /// **'Geschätzt waren ≈ {amount}'**
+  String tipEstimateWas(String amount);
+
+  /// No description provided for @tipEstimateSetShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Für eine Schätzung deinen Anteil festlegen'**
+  String get tipEstimateSetShare;
+
+  /// No description provided for @tipEstimateNoData.
+  ///
+  /// In de, this message translates to:
+  /// **'Für eine Schätzung fehlen noch Tagestöpfe'**
+  String get tipEstimateNoData;
+
+  /// No description provided for @tipEstimateTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Schätzung · KW {week}'**
+  String tipEstimateTitle(int week);
+
+  /// No description provided for @tipEstimateExplain.
+  ///
+  /// In de, this message translates to:
+  /// **'{percent} vom Trinkgeld jeder Stunde, die du gearbeitet hast. Tage ohne Tagestopf (≈) rechnen mit dem Schnitt dieses Wochentags aus den letzten 6 Wochen. Eine grobe Schätzung.'**
+  String tipEstimateExplain(String percent);
+
+  /// No description provided for @tipEstimateHours.
+  ///
+  /// In de, this message translates to:
+  /// **'{mine} von {open} h'**
+  String tipEstimateHours(String mine, String open);
+
+  /// No description provided for @tipEstimateNoPool.
+  ///
+  /// In de, this message translates to:
+  /// **'kein Tagestopf'**
+  String get tipEstimateNoPool;
+
+  /// No description provided for @tipShare.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Anteil'**
+  String get tipShare;
+
+  /// No description provided for @tipShareHint.
+  ///
+  /// In de, this message translates to:
+  /// **'So viel Prozent vom Trinkgeld jeder Stunde, die du arbeitest, gehen an dich.'**
+  String get tipShareHint;
+
+  /// No description provided for @tipShareInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte eine Zahl über 0 und bis 100 eingeben.'**
+  String get tipShareInvalid;
+
+  /// No description provided for @tipShareNotSet.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht festgelegt'**
+  String get tipShareNotSet;
+
+  /// No description provided for @tipSharePercent.
+  ///
+  /// In de, this message translates to:
+  /// **'{percent} %'**
+  String tipSharePercent(String percent);
+
+  /// No description provided for @tipShareChange.
+  ///
+  /// In de, this message translates to:
+  /// **'Anteil ändern'**
+  String get tipShareChange;
+
   /// No description provided for @paySalary.
   ///
   /// In de, this message translates to:
@@ -1897,6 +1987,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Das Trinkgeld aller an jedem Arbeitstag notieren. Nach der Schicht fragt die App danach.'**
   String get tipPoolSwitchSubtitle;
+
+  /// No description provided for @tipEstimateSwitchSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Experimentell: schätzt dein Trinkgeld der Woche aus dem Tagestopf und deinen Stunden.'**
+  String get tipEstimateSwitchSubtitle;
 
   /// No description provided for @sectionPermissions.
   ///

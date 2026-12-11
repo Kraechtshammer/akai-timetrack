@@ -359,7 +359,12 @@ Pure function `desiredNotifications(shifts, settings, now) → Set<ScheduledNoti
 
 "Add" opens the pool-total sheet for D. "Not now" stores D in `tipPromptDismissedDay`. Later days can still be entered on the Pay tab.
 
-**Not in this version:** an estimate of the user's share. It would need the number of people working each day (§14.2).
+**Tip estimate (experimental, 2026-12-11, `domain/tip_estimate.dart`):** Settings › Features › "Tip estimate" (`tipEstimate`, off by default, offered only while "Daily pool" is on) with "Your share" (`tipSharePercent`, a percentage above 0 and up to 100; 0 = not set). A rough guess, not a calculation of how the restaurant splits the tips: the user gets their share of the tips of each hour they work, without counting the other staff.
+- **Per day** with at least one shift of the user in the shown week (also later, planned days, so the rest of the week is projected): `share × (the user's hours / the restaurant's open hours) × pool`.
+- **The user's hours:** recorded shifts with their counted (rounded) minutes, others with their planned minutes (the same `expectedMinutes` as "Expected" pay).
+- **Open hours:** the shifts open on that weekday ("Open shifts") with the "Default shift times". Lunch always counts with "Lunch" (a lunch on its own), never "Lunch before an evening shift" (developer decision). Never below the user's hours, so a day counts at most in full; a shift on a closed day counts as the whole day.
+- **Pool:** the entered one, or for a day without one the average of the same weekday over the 6 weeks before the shown week (at least 2 pools of that weekday), else the average of all pools in those 6 weeks, else no share for that day. Pools are only entered on the user's workdays, so the averages are of those.
+- **Shown** as a line at the bottom of the "Paid out" card (§7): "Estimate ≈ €85" in whole euros, "Estimate was ≈ €85" once the payout is entered, "Set your share to see an estimate" before the share is set (tap asks for it), or "No daily pools yet for an estimate". Tap opens the breakdown by day. Not added to the month card: "Expected" still has no tip forecast.
 
 ### 4.8 Salary (`domain/salary.dart`)
 
@@ -615,7 +620,7 @@ The third tab, between Plan and Export: Home, Plan, Pay, Export. Icon: `payments
   - **"Tips"** with the number of weeks with a payout ("from 3 weeks").
   - **"Total · with tips":** "Earned" and "Expected" side by side, in the style of the hours on the Home tab; one of them for past and future months, by the same rule as the pay. Hidden without a rate.
 - **Week switcher:** the same as on Plan (arrows, swipe, the double-arrow jump back to this week).
-- **"Paid out" card:** the week's payout, or an "Add" button if there is none. Tap opens the money sheet.
+- **"Paid out" card:** the week's payout, or an "Add" button if there is none. Tap opens the money sheet. With the tip estimate on (§4.7), a line below it with the week's estimate; tap opens a sheet "Estimate · week 50": a sentence on how it is worked out, one row per workday (weekday, shift icons, "5.5 of 9.5 h", the pool or "≈ Daily pool €310" for an average, the share), "Total", and "Change share · 10%".
 - **"Daily pool" list** (only while Settings › Features › "Daily pool" is on): one row per workday (§4.7): weekday and date, the shift types worked (sun/moon icons as on the Home tab), and the pool total or "–". Tap opens the money sheet for that day. Below the list: "Total" with the sum of the week's pool totals.
 - **A week without workdays:** "No shifts this week." The payout can still be entered.
 - **Money sheet** (bottom sheet, the same for day and week):
@@ -695,7 +700,7 @@ An overview with one row per category (icon, title, a short summary, a chevron).
 | Shifts | "Default times, open shifts, rounding" | "Open shifts" (summary "Tue–Sun", "11 of 14 shifts" or "Closed"; a sheet with a header row Lunch / Evening and one row per weekday: a switch per shift, or with the team planner on the − / + counters of "Staff needed"; off writes 0, on writes 2 at lunch and 3 in the evening); "Default shift times" (Lunch, Lunch before evening, Evening); "Recording & export" ("Rounding") |
 | Reminders | the lead time, "15 minutes before" | "Before a shift starts", "Ask if not stopped"; "Permissions" with every reliability check and its status |
 | Calendar | the calendar's name or "No calendar" | calendar, "Event title", **"Event color"**, "Sync now" |
-| Features | the features turned on, "Daily pool · Team planner", or "None turned on" | one switch per optional feature: "Daily pool" (`tipPool`, subtitle "Note everyone's tips for each workday. The app asks after the shift.") and "Team planner" (`teamPlanner`, subtitle "Plan the team's shifts and share the plan as a picture"). Turning one off hides it and keeps its data |
+| Features | the features turned on, "Daily pool · Team planner", or "None turned on" | one switch per optional feature: "Daily pool" (`tipPool`, subtitle "Note everyone's tips for each workday. The app asks after the shift."), below it, only while the pool is on, "Tip estimate" (`tipEstimate`, "Experimental: estimates your tips for the week from the daily pool and your hours.") and, while that is on, "Your share" (opens the percentage dialog) and "Team planner" (`teamPlanner`, subtitle "Plan the team's shifts and share the plan as a picture"). Turning one off hides it and keeps its data |
 | Team planner | the number of people, "7 people" | only on the overview while the feature is on. "Staff needed" (the "Open shifts" sheet, which shows the − / + counters while the team planner is on; 0 shows "Closed"), "Shift times" (the same "Default shift times" tiles as Settings › Shifts, in a sheet; since 1.8.0, before that "Start times"), "People" and the switch "Sync my shifts with Plan" (its subtitle asks to mark "This is me" while nobody is) |
 | Appearance | colour and dark mode, "Red · Dark" | "Color", "Dark mode", "App icon" (only when more than one design is offered), "Icon shape", "Week overview" |
 | General | restaurant and language, "Not set · Same as the phone" | "Restaurant" (optional; the dialog has a clear button), "Language" |
@@ -871,7 +876,7 @@ Possible later extensions:
 - tax and deductions, for example a Minijob limit or a net estimate;
 - a `surcharge_rules` table for Sunday, holiday and night surcharges, which are common in restaurants. Each rule would have a weekday or holiday flag, a time window and a percentage.
 
-**Tip-share estimate (maybe):** the user's expected share of a day's pool needs the kitchen/service split and the number of servers that day. Both change, so it would be a per-day input next to "Daily pool" (a nullable column on `tip_days`).
+**Tip-share estimate (maybe):** the user's expected share of a day's pool needs the kitchen/service split and the number of servers that day. Both change, so it would be a per-day input next to "Daily pool" (a nullable column on `tip_days`). Built differently on 2026-12-11, as a rough estimate from a flat percentage without the other staff's hours (§4.7, §16).
 
 ## 15. Open points (small, can be decided while building)
 
@@ -912,3 +917,4 @@ Possible later extensions:
 - **Sync my shifts with Plan** (2026-11-10, §3, §4.9, §7): the developer asked that the user's team shifts go onto Plan by themselves and leave again unless recorded, behind a setting. Copies are linked through the new `shifts.teamStart` (schema version 6) rather than matched by day, so shifts added by hand are never touched. Removing a copy on Plan also takes the user out of the team shift, with a message; copies carry a small team icon on Plan.
 - **Back to this week** (2026-11-10, §7): the Plan and Pay tabs had a calendar icon in the header and the Team tab a "Next week" text button under the switcher. The developer found the icon unclear and the button misleading, so the week switcher itself now shows a small tonal double-arrow button next to the centred week, pointing to the home week (this week; next week on the team planner; this month on Export), only while another week is shown. A label under the dates was tried first and dropped the same day.
 - **Update checks every 30 minutes** (2026-11-10, §12): the app looked for a new release on start and on resume, but at most every 6 hours, so a release could take most of a day to show up. The developer asked for checks whenever the app is opened; 30 minutes was chosen over every open, because frequent checks aren't needed and quick switches between apps shouldn't each ask GitHub.
+- **Tip estimate** (2026-12-11, §4.7, §7): §14.2 assumed an estimate of the user's share would need the number of people working each day. The developer chose a flat percentage instead ("X % of the tips of each hour go to me"), as a rough, experimental estimate behind its own switch: the user's hours against the restaurant's open hours that day, with weekday averages for days without a pool. No database change; two settings.

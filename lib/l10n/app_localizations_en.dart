@@ -94,6 +94,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tipNotNow => 'Not now';
 
   @override
+  String get tipEstimate => 'Tip estimate';
+
+  @override
+  String tipEstimateLine(String amount) {
+    return 'Estimate ≈ $amount';
+  }
+
+  @override
+  String tipEstimateWas(String amount) {
+    return 'Estimate was ≈ $amount';
+  }
+
+  @override
+  String get tipEstimateSetShare => 'Set your share to see an estimate';
+
+  @override
+  String get tipEstimateNoData => 'No daily pools yet for an estimate';
+
+  @override
+  String tipEstimateTitle(int week) {
+    return 'Estimate · week $week';
+  }
+
+  @override
+  String tipEstimateExplain(String percent) {
+    return '$percent of the tips of each hour you worked. Days without a daily pool (≈) use the average of that weekday over the last 6 weeks. A rough estimate.';
+  }
+
+  @override
+  String tipEstimateHours(String mine, String open) {
+    return '$mine of $open h';
+  }
+
+  @override
+  String get tipEstimateNoPool => 'no pool';
+
+  @override
+  String get tipShare => 'Your share';
+
+  @override
+  String get tipShareHint =>
+      'The percentage of the tips of each hour you work that goes to you.';
+
+  @override
+  String get tipShareInvalid => 'Enter a number above 0, up to 100.';
+
+  @override
+  String get tipShareNotSet => 'Not set yet';
+
+  @override
+  String tipSharePercent(String percent) {
+    return '$percent%';
+  }
+
+  @override
+  String get tipShareChange => 'Change share';
+
+  @override
   String get paySalary => 'Pay';
 
   @override
@@ -1082,6 +1140,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get tipPoolSwitchSubtitle =>
       'Note everyone\'s tips for each workday. The app asks after the shift.';
+
+  @override
+  String get tipEstimateSwitchSubtitle =>
+      'Experimental: estimates your tips for the week from the daily pool and your hours.';
 
   @override
   String get sectionPermissions => 'Permissions';

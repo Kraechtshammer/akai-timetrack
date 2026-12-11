@@ -13,6 +13,7 @@ import '../../l10n/labels.dart';
 import '../../domain/tips.dart';
 import '../common.dart';
 import 'money_sheet.dart';
+import 'tip_estimate_sheet.dart';
 import 'wage_sheet.dart';
 
 /// "Pay": the month's pay and tips, and the tips of one week
@@ -292,7 +293,8 @@ class _NoWage extends StatelessWidget {
   );
 }
 
-/// "Paid out": the week's cash payout, or "Add".
+/// "Paid out": the week's cash payout, or "Add". With the tip estimate on,
+/// the week's estimate below it.
 class _PayoutCard extends ConsumerWidget {
   const _PayoutCard({required this.week, required this.payout});
 
@@ -310,44 +312,52 @@ class _PayoutCard extends ConsumerWidget {
       current: payout?.amountCents,
     );
 
+    final settings = ref.settings;
     return Material(
       color: context.colors.surfaceContainerLow,
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: edit,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-          child: Row(
-            spacing: 12,
-            children: [
-              Icon(Icons.payments_outlined, color: context.colors.primary),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l10n.tipPayout, style: context.text.titleMedium),
-                    Text(l10n.tipPayoutHint, style: context.text.bodySmall),
-                  ],
-                ),
-              ),
-              if (payout == null)
-                M3EButton(
-                  style: M3EButtonStyle.tonal,
-                  onPressed: edit,
-                  child: Text(l10n.tipEnter),
-                )
-              else
-                Text(
-                  formatEuros(payout.amountCents, context.locale),
-                  style: context.text.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: tabularFigures,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          InkWell(
+            onTap: edit,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+              child: Row(
+                spacing: 12,
+                children: [
+                  Icon(Icons.payments_outlined, color: context.colors.primary),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(l10n.tipPayout, style: context.text.titleMedium),
+                        Text(l10n.tipPayoutHint, style: context.text.bodySmall),
+                      ],
+                    ),
                   ),
-                ),
-            ],
+                  if (payout == null)
+                    M3EButton(
+                      style: M3EButtonStyle.tonal,
+                      onPressed: edit,
+                      child: Text(l10n.tipEnter),
+                    )
+                  else
+                    Text(
+                      formatEuros(payout.amountCents, context.locale),
+                      style: context.text.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: tabularFigures,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
-        ),
+          if (settings.tipPool && settings.tipEstimate)
+            TipEstimateLine(week: week, paidOut: payout != null),
+        ],
       ),
     );
   }

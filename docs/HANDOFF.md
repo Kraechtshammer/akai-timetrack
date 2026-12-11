@@ -260,6 +260,15 @@ The developer designed new app icons, to move away from the restaurant's sign ov
 - README text: "Open shifts" on Plan, "Staff needed" and the first-start setup for the team planner, and the 30-minute update check. Everything else still matched the app.
 - Made like the seventh and twelfth sessions' (demo database through `run-as`, original restored afterwards). Demo "today" is Tue 2026-11-10 with an evening shift being recorded; the team answers are for next week (2026-11-16), the Team tab's home week, and the board was filled with "Fill". Set `restaurant` to '' in the demo data, or "AKAI" shows in the Export text and the picture's title (the README doesn't name it). Add a pool for yesterday, or Home shows "Add the tips" instead of the month card. The seed and crop scripts were again kept outside the repo.
 
+## Done on 2026-12-11: tip estimate (experimental)
+
+- **What:** Settings › Features › "Tip estimate", under "Daily pool" and only while it is on, with "Your share" in percent. The Pay tab's "Paid out" card gets a line "Estimate ≈ €85" ("Estimate was" once the payout is entered); tap opens the breakdown by day. Each day the user works: share × (the user's hours / the restaurant's open hours) × the day's pool; days without a pool use the weekday's average over the 6 weeks before. Rules: `02-design.md` §4.7.
+- **Developer decisions:** a flat percentage, not the other staff's hours; open hours from "Open shifts" and the "Default shift times", lunch always with the times of a lunch on its own; experimental, behind a switch, not in the month card.
+- Asked first for "the weekly total of the daily pool": it already exists ("Total" under the "Daily pool" list); the developer told the user.
+- **Code:** `domain/tip_estimate.dart` (pure), `ui/pay/tip_estimate_sheet.dart` (line, breakdown, share dialog), settings `tipEstimate` and `tipSharePercent`. No schema change.
+- **Checked:** `flutter analyze` clean, 237 tests pass (16 new in `test/tip_estimate_test.dart`, one settings round trip). Debug build on the emulator, in German, light and dark, with test pools and shifts (removed again): the line and the breakdown with entered and average pools (the figures matched a hand calculation), the share dialog (an invalid value, "12,5"), "Estimate was" after a payout, the Features page. Not checked: the English texts in the app, the "Set your share" and "No daily pools yet" lines, a phone.
+- **Trap:** the emulator's 1.8.1 debug install was signed with an older debug key (before `72c6233` kept the key across rebuilds), so `adb install -r` failed with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. The app's data was saved with `run-as … tar`, the app uninstalled and installed, the database copied back with `run-as`, and the permissions and battery exemption granted again with `pm grant`, `appops` and `dumpsys deviceidle whitelist`.
+
 ## Open points (in rough priority)
 
 Done and removed on 2026-11-06, as the developer confirmed: the new icons and the release build checked on the Pixel and the Xiaomi; the Live Update and icon checks on the Pixel 7 Pro; the handover (M6) with the release key backed up, the GitHub secrets set, the old test install removed, and the app in daily use on the user's Xiaomi since 2026-11-04.
@@ -296,6 +305,7 @@ lib/
   domain/ planning.dart, recording.dart, rounding.dart, month_summary.dart,
           export_text.dart, reminder_planner.dart, shift_info.dart,
           tips.dart (money parsing, tip weeks and months, Home prompt),
+          tip_estimate.dart (experimental tip estimate: open hours, pool averages),
           salary.dart (rate of a day, month pay),
           roster.dart (team planner: availability, sheet order, Fill),
           team_hours.dart (team planner: hours of planned shifts, monthly limits),
