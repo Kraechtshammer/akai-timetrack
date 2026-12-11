@@ -1,6 +1,6 @@
 # Handoff: TimeTrack v1 implementation
 
-State as of 2026-11-12; the version is now 1.8.2. Read this together with [01-research.md](01-research.md), [02-design.md](02-design.md) (its §16 lists what changed during implementation) and [03-dev-setup.md](03-dev-setup.md).
+State as of 2026-12-11; the version is now 1.9.0. Read this together with [01-research.md](01-research.md), [02-design.md](02-design.md) (its §16 lists what changed during implementation) and [03-dev-setup.md](03-dev-setup.md).
 
 ## Where things stand
 
@@ -260,7 +260,7 @@ The developer designed new app icons, to move away from the restaurant's sign ov
 - README text: "Open shifts" on Plan, "Staff needed" and the first-start setup for the team planner, and the 30-minute update check. Everything else still matched the app.
 - Made like the seventh and twelfth sessions' (demo database through `run-as`, original restored afterwards). Demo "today" is Tue 2026-11-10 with an evening shift being recorded; the team answers are for next week (2026-11-16), the Team tab's home week, and the board was filled with "Fill". Set `restaurant` to '' in the demo data, or "AKAI" shows in the Export text and the picture's title (the README doesn't name it). Add a pool for yesterday, or Home shows "Add the tips" instead of the month card. The seed and crop scripts were again kept outside the repo.
 
-## Done on 2026-12-11: tip estimate (experimental)
+## Done on 2026-12-11: tip estimate (experimental, released as 1.9.0)
 
 - **What:** Settings › Features › "Tip estimate", under "Daily pool" and only while it is on, with "Your share" in percent. The Pay tab's "Paid out" card gets a line "Estimate ≈ €85" ("Estimate was" once the payout is entered); tap opens the breakdown by day. Each day the user works: share × (the user's hours / the restaurant's open hours) × the day's pool; days without a pool use the weekday's average over the shown week and the 6 weeks before, with the weekdays either side added while there are fewer than 3 pools, scaled to the day's open hours. Rules: `02-design.md` §4.7.
 - **Developer decisions:** a flat percentage, not the other staff's hours; open hours from "Open shifts" and the "Default shift times", lunch always with the times of a lunch on its own; experimental, behind a switch, not in the month card.
