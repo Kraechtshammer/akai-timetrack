@@ -54,7 +54,7 @@ The screenshots show the English UI in dark mode with demo data.
 - The "Hourly wage" has a start date, so a raise doesn't change past months.
 - The Pay tab shows the expected pay for the month and the amount earned so far: the hours times the hourly wage.
 - Tips are recorded two ways: "Paid out" (the cash the user got for the week) and, if turned on in Settings › Features, the "Daily pool" (everyone's tips combined that day). Both are only for the user's records.
-- Experimental: with "Tip estimate" turned on (Settings › Features, needs the "Daily pool"), the "Paid out" card shows a rough estimate of the week's tips. It takes the user's share in percent of each hour's tips, the hours they worked against the hours the restaurant was open, and the day's pool, or the weekday's average for days without one.
+- Experimental: with "Tip estimate" turned on (Settings › Features, needs the "Daily pool"), the "Paid out" card shows a rough estimate of the week's tips. It takes the user's share in percent of each hour's tips, the hours they worked against the hours the restaurant was open, and the day's pool, or the average of that weekday (and the days around it) for days without one.
 
 <p align="center">
   <img src="docs/screenshots/pay-month.png" width="380" alt="Pay tab: expected pay, tips and total for the month">

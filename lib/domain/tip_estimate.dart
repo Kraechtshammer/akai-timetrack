@@ -12,8 +12,9 @@ import 'shift_info.dart';
 /// How many weeks before the shown week the pool averages look back.
 const tipAverageWeeks = 6;
 
-/// A weekday average needs at least this many pools of that weekday.
-const tipWeekdayMinSamples = 2;
+/// An average needs at least this many pools; with fewer on the same
+/// weekday, the neighbouring weekdays are added ([averagePoolFor]).
+const tipAverageMinSamples = 3;
 
 /// Parses a percentage as typed: `10`, `12,5`, `12.5`, with or without
 /// `%`. Returns null unless it is more than 0 and at most 100.
@@ -43,19 +44,43 @@ int openMinutesOn(DateTime day, AppSettings settings) {
   return sum;
 }
 
-/// The pool used for a day without one: the average of the same weekday
-/// in [history] (at least [tipWeekdayMinSamples] pools), else the average
-/// of all of [history], else null. [history] should be the pools of the
-/// [tipAverageWeeks] weeks before the shown week.
-int? averagePoolFor(DateTime day, List<TipDay> history) {
-  int? average(Iterable<TipDay> days) => days.isEmpty
-      ? null
-      : (days.fold(0, (sum, t) => sum + t.poolCents) / days.length).round();
-  final sameWeekday = history
-      .where((t) => parseDayKey(t.day).weekday == day.weekday)
-      .toList();
-  if (sameWeekday.length >= tipWeekdayMinSamples) return average(sameWeekday);
-  return average(history);
+/// The pool used for a day without one: the average of the pools in
+/// [history] on the same weekday. With fewer than [tipAverageMinSamples]
+/// of those, the neighbouring weekdays are added (one day either side,
+/// then two, then all days; the week wraps, so Sunday is next to Monday)
+/// until there are enough. With fewer than that in all of [history], its
+/// average; without history null.
+///
+/// A pool of another weekday is scaled to [day]'s open hours
+/// ([openMinutesOn]), so a Saturday with only the evening open does not
+/// get the pool of a full Friday. Without open hours on either day the
+/// pool is taken as it is. [estimateTips] passes the pools of the
+/// [tipAverageWeeks] weeks before the shown week and of the week itself.
+int? averagePoolFor(DateTime day, List<TipDay> history, AppSettings settings) {
+  if (history.isEmpty) return null;
+  final open = openMinutesOn(day, settings);
+  int distance(DateTime other) {
+    final d = (other.weekday - day.weekday).abs();
+    return math.min(d, 7 - d);
+  }
+
+  double scaled(DateTime other, int poolCents) {
+    if (other.weekday == day.weekday) return poolCents.toDouble();
+    final otherOpen = openMinutesOn(other, settings);
+    if (open == 0 || otherOpen == 0) return poolCents.toDouble();
+    return poolCents * open / otherOpen;
+  }
+
+  final pools = [for (final t in history) (parseDayKey(t.day), t.poolCents)];
+  var near = <double>[];
+  for (var spread = 0; spread <= 3; spread++) {
+    near = [
+      for (final (other, cents) in pools)
+        if (distance(other) <= spread) scaled(other, cents),
+    ];
+    if (near.length >= tipAverageMinSamples) break;
+  }
+  return (near.fold(0.0, (sum, c) => sum + c) / near.length).round();
 }
 
 /// One workday of the estimate.
@@ -114,7 +139,7 @@ class TipEstimate {
 /// `percent × (my minutes / open minutes) × pool` for each day with a
 /// shift. [shifts] and [tipDays] are those of the week (all its days, also
 /// later ones, so the rest of the week is projected), [history] the pools
-/// of the weeks before it.
+/// of the weeks before it. The averages use both.
 TipEstimate estimateTips({
   required double percent,
   required List<Shift> shifts,
@@ -127,6 +152,9 @@ TipEstimate estimateTips({
     (byDay[s.day] ??= []).add(s);
   }
   final keys = byDay.keys.toList()..sort();
+  // The week's own pools count for the averages too, so a week with pools
+  // on other days has an average even without earlier weeks.
+  final pools = [...history, ...tipDays];
   return TipEstimate([
     for (final key in keys)
       () {
@@ -134,7 +162,9 @@ TipEstimate estimateTips({
         final mine = byDay[key]!.fold(0, (sum, s) => sum + s.expectedMinutes);
         final open = math.max(openMinutesOn(day, settings), mine);
         final pool = tipDays.where((t) => t.day == key).firstOrNull?.poolCents;
-        final average = pool == null ? averagePoolFor(day, history) : null;
+        final average = pool == null
+            ? averagePoolFor(day, pools, settings)
+            : null;
         final used = pool ?? average;
         return TipEstimateDay(
           day: day,

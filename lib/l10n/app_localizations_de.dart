@@ -120,7 +120,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String tipEstimateExplain(String percent) {
-    return '$percent vom Trinkgeld jeder Stunde, die du gearbeitet hast. Tage ohne Tagestopf (≈) rechnen mit dem Schnitt dieses Wochentags aus den letzten 6 Wochen. Eine grobe Schätzung.';
+    return '$percent vom Trinkgeld jeder Stunde, die du gearbeitet hast. Tage ohne Tagestopf (≈) rechnen mit dem Schnitt dieses Wochentags aus dieser und den letzten 6 Wochen, bei weniger als 3 Tagestöpfen auch mit den Tagen davor und danach, umgerechnet auf die Öffnungsstunden. Eine grobe Schätzung.';
   }
 
   @override

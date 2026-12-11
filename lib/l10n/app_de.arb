@@ -36,7 +36,7 @@
   "tipEstimateNoData": "Für eine Schätzung fehlen noch Tagestöpfe",
   "tipEstimateTitle": "Schätzung · KW {week}",
   "@tipEstimateTitle": {"placeholders":{"week":{"type":"int"}}},
-  "tipEstimateExplain": "{percent} vom Trinkgeld jeder Stunde, die du gearbeitet hast. Tage ohne Tagestopf (≈) rechnen mit dem Schnitt dieses Wochentags aus den letzten 6 Wochen. Eine grobe Schätzung.",
+  "tipEstimateExplain": "{percent} vom Trinkgeld jeder Stunde, die du gearbeitet hast. Tage ohne Tagestopf (≈) rechnen mit dem Schnitt dieses Wochentags aus dieser und den letzten 6 Wochen, bei weniger als 3 Tagestöpfen auch mit den Tagen davor und danach, umgerechnet auf die Öffnungsstunden. Eine grobe Schätzung.",
   "@tipEstimateExplain": {"placeholders":{"percent":{"type":"String"}}},
   "tipEstimateHours": "{mine} von {open} h",
   "@tipEstimateHours": {"placeholders":{"mine":{"type":"String"},"open":{"type":"String"}}},

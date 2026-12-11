@@ -69,25 +69,68 @@ void main() {
   });
 
   group('average pool', () {
-    test('same weekday with two or more pools', () {
+    test('same weekday with three or more pools', () {
+      final history = [
+        tipDay('2026-11-17', 10000), // Tue
+        tipDay('2026-11-24', 20000), // Tue
+        tipDay('2026-12-01', 30000), // Tue
+        tipDay('2026-12-02', 90000), // Wed
+      ];
+      expect(averagePoolFor(tuesday, history, settings), 20000);
+    });
+
+    test('adds the days either side when the weekday has fewer', () {
       final history = [
         tipDay('2026-11-24', 20000), // Tue
         tipDay('2026-12-01', 30000), // Tue
+        tipDay('2026-12-02', 40000), // Wed
         tipDay('2026-11-28', 90000), // Sat
       ];
-      expect(averagePoolFor(tuesday, history), 25000);
+      expect(averagePoolFor(tuesday, history, settings), 30000);
     });
 
-    test('all days when the weekday has fewer than two', () {
+    test('widens step by step, across the week end', () {
+      final monday = DateTime(2026, 12, 7);
+      final history = [
+        tipDay('2026-12-01', 30000), // Tue, 1 day away
+        tipDay('2026-11-29', 60000), // Sun, 1 day away
+        tipDay('2026-11-28', 90000), // Sat, 2 days away
+        tipDay('2026-12-03', 10000), // Thu, 3 days away
+      ];
+      expect(averagePoolFor(monday, history, settings), 60000);
+    });
+
+    test('pools of other weekdays are scaled to the open hours', () {
+      // Saturday: evening only (5.5 h); Friday and Sunday: 9.5 h.
+      final eveningSaturday = settings.copyWith(
+        teamStaffNeeded: settings.teamStaffNeeded.withNeeded(
+          DateTime.saturday,
+          TeamShift.lunch,
+          0,
+        ),
+      );
+      final saturday = DateTime(2026, 12, 12);
+      final history = [
+        tipDay('2026-11-28', 30000), // Sat, as it is
+        tipDay('2026-12-04', 38000), // Fri, 9.5 h -> 5.5 h: 22000
+        tipDay('2026-11-29', 19000), // Sun, 9.5 h -> 5.5 h: 11000
+      ];
+      expect(
+        averagePoolFor(saturday, history, eveningSaturday),
+        (30000 + 22000 + 11000) ~/ 3,
+      );
+    });
+
+    test('all days when there are fewer than three in all', () {
       final history = [
         tipDay('2026-12-01', 30000), // Tue
         tipDay('2026-11-28', 60000), // Sat
       ];
-      expect(averagePoolFor(tuesday, history), 45000);
+      expect(averagePoolFor(tuesday, history, settings), 45000);
     });
 
     test('nothing without history', () {
-      expect(averagePoolFor(tuesday, const []), isNull);
+      expect(averagePoolFor(tuesday, const [], settings), isNull);
     });
   });
 
@@ -169,17 +212,36 @@ void main() {
         history: [
           tipDay('2026-11-25', 19000), // Wed
           tipDay('2026-12-02', 19000), // Wed
-          tipDay('2026-12-01', 38000), // Tue, only one
+          tipDay('2026-11-18', 19000), // Wed
+          tipDay('2026-12-01', 38000), // Tue, only one: Mon–Wed
         ],
         settings: settings,
       );
       final [tue, wed] = estimate.days;
       expect(tue.poolCents, isNull);
-      expect(tue.averageCents, (19000 + 19000 + 38000) ~/ 3);
+      expect(tue.averageCents, (3 * 19000 + 38000) ~/ 4);
       expect(wed.averageCents, 19000);
       expect(wed.usesAverage, isTrue);
       expect(wed.shareCents, 1100);
       expect(estimate.usesAverages, isTrue);
+    });
+
+    test('the pools of the week itself count for the average', () {
+      final thursday = DateTime(2026, 12, 10);
+      final estimate = estimateTips(
+        percent: 10,
+        shifts: [testShift(day: thursday, actual: '17:30-23:00')],
+        tipDays: [
+          tipDay('2026-12-08', 15000), // Tue, 2 days away
+          tipDay('2026-12-09', 36000), // Wed
+          tipDay('2026-12-11', 20000), // Fri
+        ],
+        history: const [],
+        settings: settings,
+      );
+      final [thu] = estimate.days;
+      expect(thu.averageCents, 23667); // (150 + 360 + 200) / 3 €
+      expect(thu.usesAverage, isTrue);
     });
 
     test('no pool and no history: no share for that day', () {

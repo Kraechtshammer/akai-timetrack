@@ -119,7 +119,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String tipEstimateExplain(String percent) {
-    return '$percent of the tips of each hour you worked. Days without a daily pool (≈) use the average of that weekday over the last 6 weeks. A rough estimate.';
+    return '$percent of the tips of each hour you worked. Days without a daily pool (≈) use the average of that weekday over this week and the last 6, with the days either side, scaled to the open hours, when it has fewer than 3 pools. A rough estimate.';
   }
 
   @override
